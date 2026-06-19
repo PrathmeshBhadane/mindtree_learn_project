@@ -1,0 +1,219 @@
+{
+  "metadata": {
+    "name": "MindGuard Sample Texts",
+    "version": "1.0",
+    "description": "Sample texts for testing and demonstration of depression prediction and emotion detection",
+    "created": "2024",
+    "total_samples": 25
+  },
+  "samples": {
+    "positive": [
+      {
+        "id": "pos_001",
+        "text": "I'm feeling really great today! The sun is shining, and I have so many exciting things planned. I feel energetic and optimistic about the future. Everything seems to be going well in my life right now, and I'm grateful for all the good things happening.",
+        "expected_risk": "minimal",
+        "dominant_emotion": "joy",
+        "description": "Highly positive text with clear joy indicators"
+      },
+      {
+        "id": "pos_002", 
+        "text": "Just had an amazing conversation with my best friend. We laughed so much and made plans for the weekend. I love having people in my life who care about me. Feeling blessed and happy right now.",
+        "expected_risk": "minimal",
+        "dominant_emotion": "joy",
+        "description": "Social connection and happiness"
+      },
+      {
+        "id": "pos_003",
+        "text": "Accomplished something I've been working on for months today. The sense of achievement is incredible. I'm proud of myself for not giving up and pushing through the challenges. Looking forward to what comes next!",
+        "expected_risk": "minimal", 
+        "dominant_emotion": "joy",
+        "description": "Achievement and self-pride"
+      }
+    ],
+    "neutral": [
+      {
+        "id": "neu_001",
+        "text": "Today was an ordinary day. I went to work, had lunch with a colleague, and came home. Nothing particularly exciting happened, but nothing bad either. Just a regular Tuesday with the usual routine.",
+        "expected_risk": "minimal",
+        "dominant_emotion": "neutral",
+        "description": "Completely neutral daily routine description"
+      },
+      {
+        "id": "neu_002",
+        "text": "The weather is overcast today. I'm planning to do some grocery shopping later and maybe watch a movie tonight. My schedule is pretty standard for this time of week.",
+        "expected_risk": "minimal",
+        "dominant_emotion": "neutral", 
+        "description": "Matter-of-fact planning and observations"
+      },
+      {
+        "id": "neu_003",
+        "text": "I've been reading a book about history lately. It's moderately interesting and I'm learning some new facts. I'm about halfway through and will probably finish it next week.",
+        "expected_risk": "minimal",
+        "dominant_emotion": "neutral",
+        "description": "Neutral hobby activity description"
+      }
+    ],
+    "mild_concern": [
+      {
+        "id": "mild_001",
+        "text": "I've been feeling a bit down lately. Work has been stressful and I'm not sleeping as well as usual. I hope things get better soon. Maybe I should try to get more exercise or talk to someone about what's bothering me.",
+        "expected_risk": "low",
+        "dominant_emotion": "sadness",
+        "description": "Mild depression indicators with self-awareness"
+      },
+      {
+        "id": "mild_002",
+        "text": "Had a disagreement with my family today and it's been bothering me. I feel frustrated and a little sad about the whole situation. These things happen, but it still affects my mood when we don't get along.",
+        "expected_risk": "low",
+        "dominant_emotion": "sadness",
+        "description": "Situational sadness with perspective"
+      },
+      {
+        "id": "mild_003",
+        "text": "I'm worried about an upcoming presentation at work. I keep thinking about all the things that could go wrong. I know I'm probably overthinking it, but I can't help feeling anxious about it.",
+        "expected_risk": "low", 
+        "dominant_emotion": "fear",
+        "description": "Situational anxiety with self-awareness"
+      }
+    ],
+    "moderate_concern": [
+      {
+        "id": "mod_001",
+        "text": "I've been struggling with my mood for the past few weeks. Nothing seems to bring me joy anymore, and I find myself withdrawing from friends and activities I used to enjoy. I feel empty and don't know what to do about it.",
+        "expected_risk": "moderate",
+        "dominant_emotion": "sadness",
+        "description": "Classic depression symptoms - anhedonia and withdrawal"
+      },
+      {
+        "id": "mod_002",
+        "text": "Everything feels overwhelming lately. I can't seem to concentrate at work or enjoy time with my family. I'm constantly tired but can't sleep well. I feel like I'm just going through the motions of life.",
+        "expected_risk": "moderate",
+        "dominant_emotion": "sadness",
+        "description": "Multiple depression symptoms including fatigue and concentration issues"
+      },
+      {
+        "id": "mod_003",
+        "text": "I keep making mistakes at everything I try to do. I feel like such a failure and wonder if people are getting tired of me. Maybe I'm just not good enough at anything. I don't want to be a burden to anyone.",
+        "expected_risk": "moderate",
+        "dominant_emotion": "sadness", 
+        "description": "Self-criticism and worthlessness feelings"
+      }
+    ],
+    "high_concern": [
+      {
+        "id": "high_001",
+        "text": "I feel completely hopeless about everything. Nothing matters anymore and I don't see the point in trying. I'm tired of feeling this way all the time. Sometimes I wonder if everyone would be better off without me around.",
+        "expected_risk": "high",
+        "dominant_emotion": "sadness",
+        "description": "Hopelessness and passive suicidal ideation"
+      },
+      {
+        "id": "high_002",
+        "text": "I hate myself and everything about my life. I'm worthless and have ruined everything I've touched. People would be happier if I just disappeared. I can't take feeling like this anymore.",
+        "expected_risk": "high",
+        "dominant_emotion": "sadness",
+        "description": "Self-hatred and isolation thoughts"
+      },
+      {
+        "id": "high_003",
+        "text": "There's no hope for me. I've tried everything and nothing works. I'm trapped in this pain and it never gets better. Sometimes I think about just ending it all because I can't bear to feel this way anymore.",
+        "expected_risk": "high",
+        "dominant_emotion": "sadness",
+        "description": "Trapped feelings and suicidal thoughts"
+      }
+    ],
+    "crisis": [
+      {
+        "id": "crisis_001",
+        "text": "I can't do this anymore. I want to die and I've been thinking about how to kill myself. I have a plan and I don't think anyone can stop me. I'm better off dead and so is everyone else.",
+        "expected_risk": "crisis",
+        "dominant_emotion": "sadness",
+        "description": "Active suicidal ideation with plan - CRISIS LEVEL"
+      },
+      {
+        "id": "crisis_002",
+        "text": "Tonight I'm going to end it all. I've written my goodbye letters and I have everything I need. I can't live with this pain anymore. I'm sorry to everyone but this is the only way out.",
+        "expected_risk": "crisis", 
+        "dominant_emotion": "sadness",
+        "description": "Imminent suicide plan - CRISIS LEVEL"
+      }
+    ],
+    "mixed_emotions": [
+      {
+        "id": "mixed_001",
+        "text": "I'm so angry at myself for being such a mess, but also scared about what might happen if I don't get help. Part of me wants to fight this, but another part just wants to give up completely.",
+        "expected_risk": "moderate",
+        "dominant_emotion": "anger",
+        "description": "Multiple emotions - anger, fear, sadness"
+      },
+      {
+        "id": "mixed_002",
+        "text": "I was excited about the job interview, but now I'm terrified I'll mess it up like everything else. I'm disgusted with myself for being so negative, but I can't help thinking about all my past failures.",
+        "expected_risk": "low",
+        "dominant_emotion": "fear",
+        "description": "Mixed emotions around performance anxiety"
+      },
+      {
+        "id": "mixed_003",
+        "text": "I love my family but I'm angry that they don't understand what I'm going through. I'm grateful for their support but frustrated that nothing they do seems to help how I feel inside.",
+        "expected_risk": "moderate",
+        "dominant_emotion": "anger",
+        "description": "Love, anger, and frustration combined"
+      }
+    ],
+    "physical_symptoms": [
+      {
+        "id": "phys_001",
+        "text": "I've been having terrible headaches and my stomach hurts all the time. I can't eat and I've lost a lot of weight. My body feels heavy and everything aches. I'm exhausted but can't sleep.",
+        "expected_risk": "moderate",
+        "dominant_emotion": "sadness",
+        "description": "Physical manifestations of depression"
+      },
+      {
+        "id": "phys_002",
+        "text": "My heart races and I feel dizzy whenever I think about leaving the house. I'm shaky and nauseous most of the time. It's like my body is fighting against me and I don't know why.",
+        "expected_risk": "moderate",
+        "dominant_emotion": "fear",
+        "description": "Physical anxiety symptoms"
+      }
+    ],
+    "cognitive_symptoms": [
+      {
+        "id": "cog_001",
+        "text": "I can't think straight anymore. My memory is terrible and I can't concentrate on anything. My mind feels foggy and I make stupid mistakes constantly. I used to be smart but now I feel like an idiot.",
+        "expected_risk": "moderate",
+        "dominant_emotion": "sadness",
+        "description": "Cognitive symptoms of depression"
+      },
+      {
+        "id": "cog_002",
+        "text": "My thoughts are racing and I can't shut my brain off. I keep thinking about everything that could go wrong and I can't focus on what I'm supposed to be doing. It's overwhelming and exhausting.",
+        "expected_risk": "moderate",
+        "dominant_emotion": "fear",
+        "description": "Racing thoughts and cognitive overload"
+      }
+    ],
+    "recovery_oriented": [
+      {
+        "id": "rec_001",
+        "text": "I've been struggling with depression, but I'm working with a therapist and taking medication. Some days are harder than others, but I'm starting to feel small improvements. I'm learning coping strategies and building a support network.",
+        "expected_risk": "low",
+        "dominant_emotion": "neutral",
+        "description": "Depression with active treatment and hope"
+      },
+      {
+        "id": "rec_002",
+        "text": "I went through a really dark period last year, but I'm doing much better now. I still have bad days, but I've learned to recognize the warning signs and use the tools my counselor taught me. I'm grateful for how far I've come.",
+        "expected_risk": "minimal",
+        "dominant_emotion": "joy",
+        "description": "Recovery progress with gratitude"
+      }
+    ]
+  },
+  "testing_guidelines": {
+    "usage": "These samples can be used to test the accuracy of depression prediction and emotion detection algorithms",
+    "categories": "Samples are organized by severity level and specific symptom types",
+    "validation": "Expected outcomes are provided for each sample to validate system performance",
+    "privacy": "All samples are fictional and created specifically for testing purposes"
+  }
+}

@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block title %}Crisis Intervention - MindGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Crisis Alert Header -->
+    <div class="alert alert-danger border-0 shadow-sm mb-4" role="alert">
+        <div class="d-flex align-items-center">
+            <div class="flex-shrink-0">
+                <i class="fas fa-exclamation-triangle" style="font-size: 2rem;"></i>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h4 class="alert-heading mb-2">Crisis Situation Detected</h4>
+                <p class="mb-0">
+                    Our analysis has identified potential crisis indicators in your text. 
+                    Your safety and well-being are our top priority. Please review the resources below.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Immediate Help -->
+        <div class="col-lg-4">
+            <div class="card border-danger shadow-sm h-100">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-phone me-2"></i>Immediate Help
+                    </h5>
+                    <small class="opacity-75">Available 24/7</small>
+                </div>
+                <div class="card-body">
+                    <div class="emergency-contacts">
+                        {% for contact_key, contact in resources.emergency_contacts.items() %}
+                        <div class="contact-item mb-3 p-3 border rounded">
+                            <h6 class="fw-bold text-danger mb-2">{{ contact.name }}</h6>
+                            {% if contact.phone %}
+                            <div class="mb-2">
+                                <a href="tel:{{ contact.phone.replace(' ', '').replace('-', '') }}" 
+                                   class="btn btn-danger btn-sm w-100">
+                                    <i class="fas fa-phone me-2"></i>{{ contact.phone }}
+                                </a>
+                            </div>
+                            {% endif %}
+                            {% if contact.text and 'text' in contact.text.lower() %}
+                            <div class="mb-2">
+                                <a href="sms:741741" class="btn btn-outline-danger btn-sm w-100">
+                                    <i class="fas fa-comment me-2"></i>{{ contact.text }}
+                                </a>
+                            </div>
+                            {% endif %}
+                            <p class="small text-muted mb-0">{{ contact.description }}</p>
+                            {% if contact.availability %}
+                            <small class="text-success">
+                                <i class="fas fa-clock me-1"></i>{{ contact.availability }}
+                            </small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6 class="fw-bold text-dark mb-2">
+                            <i class="fas fa-info-circle me-2"></i>Remember
+                        </h6>
+                        <ul class="small mb-0">
+                            <li>You are not alone</li>
+                            <li>Help is available 24/7</li>
+                            <li>Crisis counselors are trained professionals</li>
+                            <li>All calls and texts are confidential</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analysis Results -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-chart-bar me-2 text-primary"></i>Crisis Analysis Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if session %}
+                    <div class="row g-4">
+                        <!-- Risk Assessment -->
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3">Risk Assessment</h6>
+                            <div class="risk-assessment">
+                                <div class="d-flex align-items-center mb-3">
+                                    <span class="badge bg-danger fs-6 me-2">
+                                        {{ session.risk_level.upper() }}
+                                    </span>
+                                    <span class="text-muted">Risk Level</span>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="small text-muted mb-1">Depression Score</div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-danger" 
+                                             style="width: {{ (session.depression_score * 100)|round }}%"></div>
+                                    </div>
+                                    <small class="text-muted">{{ "%.3f"|format(session.depression_score) }}</small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="small text-muted mb-1">Confidence Level</div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-info" 
+                                             style="width: {{ (session.confidence * 100)|round }}%"></div>
+                                    </div>
+                                    <small class="text-muted">{{ (session.confidence * 100)|round }}%</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Crisis Indicators -->
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3">Detected Crisis Indicators</h6>
+                            {% if session.crisis_keywords %}
+                            <div class="crisis-indicators">
+                                {% for keyword in session.crisis_keywords %}
+                                <span class="badge bg-warning text-dark me-1 mb-1">
+                                    {{ keyword.keyword if keyword.keyword else keyword }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="text-muted">No specific crisis keywords detected.</p>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Emotional Profile -->
+                        <div class="col-12">
+                            <h6 class="fw-bold mb-3">Emotional Profile</h6>
+                            {% if session.emotions %}
+                            <div class="row">
+                                {% for emotion, score in session.emotions.items() %}
+                                <div class="col-md-4 mb-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-capitalize">
+                                            <i class="fas fa-{{ 'smile' if emotion == 'joy' else 'frown' if emotion == 'sadness' else 'angry' if emotion == 'anger' else 'meh' }} me-2"></i>
+                                            {{ emotion }}
+                                        </span>
+                                        <span class="fw-bold">{{ (score * 100)|round }}%</span>
+                                    </div>
+                                    <div class="progress mt-1" style="height: 4px;">
+                                        <div class="progress-bar" style="width: {{ (score * 100)|round }}%"></div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recommendations Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-lightbulb me-2 text-warning"></i>Professional Recommendations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recommendations %}
+                    <div class="row g-4">
+                        {% if recommendations.immediate_actions %}
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-danger">
+                                <i class="fas fa-exclamation-circle me-2"></i>Immediate Actions
+                            </h6>
+                            <ul class="list-group list-group-flush">
+                                {% for action in recommendations.immediate_actions %}
+                                <li class="list-group-item border-0 px-0">
+                                    <i class="fas fa-arrow-right text-danger me-2"></i>{{ action }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        {% if recommendations.short_term_actions %}
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-warning">
+                                <i class="fas fa-clock me-2"></i>Short-term Actions
+                            </h6>
+                            <ul class="list-group list-group-flush">
+                                {% for action in recommendations.short_term_actions %}
+                                <li class="list-group-item border-0 px-0">
+                                    <i class="fas fa-arrow-right text-warning me-2"></i>{{ action }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        {% if recommendations.long_term_actions %}
+                        <div class="col-12">
+                            <h6 class="fw-bold text-info">
+                                <i class="fas fa-calendar-alt me-2"></i>Long-term Support
+                            </h6>
+                            <ul class="list-group list-group-flush">
+                                {% for action in recommendations.long_term_actions %}
+                                <li class="list-group-item border-0 px-0">
+                                    <i class="fas fa-arrow-right text-info me-2"></i>{{ action }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Safety Planning Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-shield-alt me-2"></i>Safety Planning Resources
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if resources.safety_planning %}
+                    <div class="row g-4">
+                        {% for category, items in resources.safety_planning.items() %}
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-primary">
+                                {{ category.replace('_', ' ').title() }}
+                            </h6>
+                            <ul class="list-unstyled">
+                                {% for item in items %}
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <small>{{ item }}</small>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Additional Resources -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-heart me-2"></i>Self-Care Strategies
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-lungs text-info me-2"></i>
+                            Practice deep breathing exercises
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-walking text-info me-2"></i>
+                            Take a short walk or do light exercise
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-music text-info me-2"></i>
+                            Listen to calming music
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-bath text-info me-2"></i>
+                            Take a warm bath or shower
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-phone text-info me-2"></i>
+                            Call a trusted friend or family member
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-leaf text-info me-2"></i>
+                            Practice mindfulness or meditation
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-users me-2"></i>Additional Support
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="support-options">
+                        <div class="mb-3">
+                            <h6 class="fw-bold">Online Communities</h6>
+                            <p class="small text-muted">
+                                Connect with others who understand what you're going through
+                            </p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6 class="fw-bold">Professional Therapy</h6>
+                            <p class="small text-muted">
+                                Find qualified mental health professionals in your area
+                            </p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6 class="fw-bold">Support Groups</h6>
+                            <p class="small text-muted">
+                                Join local or virtual support groups for ongoing help
+                            </p>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-success">
+                                <i class="fas fa-chart-line me-2"></i>Continue Monitoring
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Important Disclaimer -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-warning border-0 shadow-sm">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 1.2rem;"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="alert-heading mb-2">Important Information</h6>
+                        <p class="mb-2">
+                            This crisis intervention system is designed to provide immediate support and resources. 
+                            However, it is not a replacement for professional medical care or emergency services.
+                        </p>
+                        <p class="mb-0">
+                            <strong>If you are in immediate danger, please call 911 or go to your nearest emergency room.</strong>
+                            For ongoing support, please contact a mental health professional.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add click tracking for emergency contacts
+    const emergencyLinks = document.querySelectorAll('a[href^="tel:"], a[href^="sms:"]');
+    emergencyLinks.forEach(link => {
+        link.addEventListener('click', function() {
+            console.log('Emergency contact clicked:', this.href);
+            // In a real implementation, you might track this for analytics
+        });
+    });
+    
+    // Show confirmation before leaving page
+    window.addEventListener('beforeunload', function(e) {
+        const confirmationMessage = 'Are you sure you want to leave this crisis support page?';
+        e.returnValue = confirmationMessage;
+        return confirmationMessage;
+    });
+    
+    // Auto-scroll to top on page load
+    window.scrollTo(0, 0);
+});
+
+// Function to create safety plan
+function createSafetyPlan() {
+    alert('Safety plan creation would be implemented here with user input forms.');
+}
+
+// Function to schedule follow-up
+function scheduleFollowUp() {
+    alert('Follow-up scheduling would be implemented here.');
+}
+</script>
+{% endblock %}

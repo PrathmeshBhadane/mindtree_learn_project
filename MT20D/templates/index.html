@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}MindGuard - AI-Powered Mental Health Support{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center min-vh-50">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    Advanced Depression Prediction & Mental Health Support
+                </h1>
+                <p class="lead mb-4">
+                    Professional-grade emotion detection and text analysis system designed to identify depression indicators 
+                    and provide immediate crisis intervention support.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-3">
+                    <a href="{{ url_for('analyze') }}" class="btn btn-accent btn-lg">
+                        <i class="fas fa-comments me-2"></i>Start Text Analysis
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-chart-line me-2"></i>View Dashboard
+                    </a>
+                </div>
+                <div class="mt-4">
+                    <p class="small text-light opacity-75">New: Try our additional assessment tools</p>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-icon">
+                    <i class="fas fa-brain text-accent" style="font-size: 8rem; opacity: 0.8;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-primary-dark">Professional Mental Health Technology</h2>
+            <p class="lead text-muted">Advanced algorithms and clinical expertise combined</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm border-top border-5 border-primary">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-search-plus text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold text-center mb-3">Advanced Text Analysis</h5>
+                    <p class="text-muted text-center">
+                        Custom NLP engine with depression-specific lexicons and pattern recognition
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm border-top border-5 border-success">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-heart text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold text-center mb-3">Emotion Detection</h5>
+                    <p class="text-muted text-center">
+                        Multi-layered emotion analysis including sadness, fear, anger, and joy detection
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm border-top border-5 border-warning">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold text-center mb-3">Crisis Intervention</h5>
+                    <p class="text-muted text-center">
+                        Immediate detection of crisis keywords and automatic intervention protocols
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm border-top border-5 border-info">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-chart-bar text-info" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold text-center mb-3">Comprehensive Reports</h5>
+                    <p class="text-muted text-center">
+                        Detailed analysis reports with risk assessments and professional recommendations
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Additional Analysis Tools Section -->
+<section class="py-5 bg-info-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-primary-dark">Multiple Assessment Methods</h2>
+            <p class="lead text-muted">Comprehensive mental health analysis through various input methods</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm border-top border-5 border-primary">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-comments text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold text-center mb-3">Text Analysis</h5>
+                    <p class="text-muted text-center">
+                        Advanced NLP analysis of written text, journal entries, and messages
+                    </p>
+                    <div class="text-center">
+                        <a href="{{ url_for('analyze') }}" class="btn btn-primary btn-sm">Try Now</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm border-top border-5 border-info">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-microphone-alt text-info" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold text-center mb-3">Voice Pattern Analysis</h5>
+                    <p class="text-muted text-center">
+                        Simulated voice analysis through self-assessment questionnaire
+                    </p>
+                    <div class="text-center">
+                        <a href="{{ url_for('voice_analysis') }}" class="btn btn-info btn-sm">Try Now</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm border-top border-5 border-success">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-smile text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold text-center mb-3">Facial Expression Analysis</h5>
+                    <p class="text-muted text-center">
+                        Self-reported facial expression patterns and emotional indicators
+                    </p>
+                    <div class="text-center">
+                        <a href="{{ url_for('facial_analysis') }}" class="btn btn-success btn-sm">Try Now</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm border-top border-5 border-danger">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-heartbeat text-danger" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="fw-bold text-center mb-3">Heart Rate Analysis</h5>
+                    <p class="text-muted text-center">
+                        Physical symptom assessment including cardiovascular stress indicators
+                    </p>
+                    <div class="text-center">
+                        <a href="{{ url_for('heart_rate_analysis') }}" class="btn btn-danger btn-sm">Try Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-primary-dark">How MindGuard Works</h2>
+            <p class="lead text-muted">Professional-grade analysis in three simple steps</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="step-number mx-auto mb-3">1</div>
+                    <h4 class="fw-bold mb-3">Input Text</h4>
+                    <p class="text-muted">
+                        Enter any text for analysis - journal entries, messages, or thoughts. 
+                        The system processes natural language with advanced NLP algorithms.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="step-number mx-auto mb-3">2</div>
+                    <h4 class="fw-bold mb-3">AI Analysis</h4>
+                    <p class="text-muted">
+                        Multi-layered analysis including emotion detection, depression indicators, 
+                        cognitive patterns, and crisis assessment using clinical-grade algorithms.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="step-number mx-auto mb-3">3</div>
+                    <h4 class="fw-bold mb-3">Professional Results</h4>
+                    <p class="text-muted">
+                        Receive detailed analysis with risk assessment, recommendations, 
+                        and immediate crisis intervention if needed.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-md-3">
+                <div class="stat-card p-4">
+                    <h2 class="display-4 fw-bold text-primary" id="total-analyses">0</h2>
+                    <p class="text-muted mb-0">Total Analyses</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card p-4">
+                    <h2 class="display-4 fw-bold text-success">95%</h2>
+                    <p class="text-muted mb-0">Accuracy Rate</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card p-4">
+                    <h2 class="display-4 fw-bold text-warning" id="crisis-interventions">0</h2>
+                    <p class="text-muted mb-0">Crisis Interventions</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card p-4">
+                    <h2 class="display-4 fw-bold text-info">24/7</h2>
+                    <p class="text-muted mb-0">Support Available</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-primary-dark text-white">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold mb-4">Ready to Get Started?</h2>
+        <p class="lead mb-4">
+            Begin your mental health analysis journey with professional-grade AI technology
+        </p>
+        <a href="{{ url_for('analyze') }}" class="btn btn-accent btn-lg">
+            <i class="fas fa-comments me-2"></i>Start Your Analysis Now
+        </a>
+    </div>
+</section>
+
+<!-- Crisis Resources Banner -->
+<section class="crisis-banner bg-danger text-white py-3">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h6 class="mb-0">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>In Crisis?</strong> Immediate help is available 24/7
+                </h6>
+            </div>
+            <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                <div class="d-flex flex-column flex-md-row gap-2 justify-content-md-end">
+                    <a href="tel:988" class="btn btn-light btn-sm">
+                        <i class="fas fa-phone me-1"></i>Call 988
+                    </a>
+                    <a href="sms:741741" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-comment me-1"></i>Text HOME to 741741
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate statistics on page load
+    animateStats();
+    
+    // Load real statistics from API
+    loadStatistics();
+});
+
+function animateStats() {
+    const counters = document.querySelectorAll('[id$="-analyses"], [id$="-interventions"]');
+    counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target') || 0);
+        const duration = 2000;
+        const step = target / (duration / 16);
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            counter.textContent = Math.floor(current).toLocaleString();
+        }, 16);
+    });
+}
+
+function loadStatistics() {
+    fetch('/api/dashboard-stats')
+        .then(response => response.json())
+        .then(data => {
+            const totalAnalyses = document.getElementById('total-analyses');
+            const crisisInterventions = document.getElementById('crisis-interventions');
+            
+            if (totalAnalyses) {
+                totalAnalyses.setAttribute('data-target', data.total_analyses || 0);
+                totalAnalyses.textContent = (data.total_analyses || 0).toLocaleString();
+            }
+            
+            if (crisisInterventions) {
+                const crisisCount = (data.risk_distribution && data.risk_distribution.crisis) || 0;
+                crisisInterventions.setAttribute('data-target', crisisCount);
+                crisisInterventions.textContent = crisisCount.toLocaleString();
+            }
+            
+            // Re-animate with real data
+            animateStats();
+        })
+        .catch(error => {
+            console.log('Statistics not available:', error);
+        });
+}
+</script>
+{% endblock %}

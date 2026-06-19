@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Facial Expression Analysis - MindGuard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-success text-white">
+                    <h2 class="mb-0">
+                        <i class="fas fa-smile me-2"></i>
+                        Facial Expression Analysis
+                    </h2>
+                    <p class="mb-0">Simulated facial expression analysis through self-assessment questionnaire</p>
+                </div>
+                
+                <div class="card-body">
+                    {% if not show_results %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        This questionnaire simulates facial expression analysis by asking about your recent facial expressions and emotional patterns. Answer honestly based on how you've felt and appeared over the past week.
+                    </div>
+                    
+                    <form method="post" action="{{ url_for('facial_analysis') }}">
+                        <!-- Smile Frequency -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How often do you smile naturally?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="smile_frequency" value="never" required>
+                                <label class="form-check-label">Never</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="smile_frequency" value="rarely" required>
+                                <label class="form-check-label">Rarely</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="smile_frequency" value="sometimes" required>
+                                <label class="form-check-label">Sometimes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="smile_frequency" value="often" required>
+                                <label class="form-check-label">Often</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="smile_frequency" value="always" required>
+                                <label class="form-check-label">Always</label>
+                            </div>
+                        </div>
+
+                        <!-- Facial Tiredness -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How often does your face look or feel tired?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facial_tiredness" value="never" required>
+                                <label class="form-check-label">Never</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facial_tiredness" value="rarely" required>
+                                <label class="form-check-label">Rarely</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facial_tiredness" value="sometimes" required>
+                                <label class="form-check-label">Sometimes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facial_tiredness" value="often" required>
+                                <label class="form-check-label">Often</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facial_tiredness" value="always" required>
+                                <label class="form-check-label">Always</label>
+                            </div>
+                        </div>
+
+                        <!-- Eye Contact Comfort -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How comfortable are you with making eye contact?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="eye_contact_comfort" value="very_comfortable" required>
+                                <label class="form-check-label">Very comfortable</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="eye_contact_comfort" value="comfortable" required>
+                                <label class="form-check-label">Comfortable</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="eye_contact_comfort" value="uncomfortable" required>
+                                <label class="form-check-label">Uncomfortable</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="eye_contact_comfort" value="very_uncomfortable" required>
+                                <label class="form-check-label">Very uncomfortable</label>
+                            </div>
+                        </div>
+
+                        <!-- Facial Tension -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How tense do your facial muscles feel?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facial_tension" value="relaxed" required>
+                                <label class="form-check-label">Relaxed</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facial_tension" value="slightly_tense" required>
+                                <label class="form-check-label">Slightly tense</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facial_tension" value="tense" required>
+                                <label class="form-check-label">Tense</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="facial_tension" value="very_tense" required>
+                                <label class="form-check-label">Very tense</label>
+                            </div>
+                        </div>
+
+                        <!-- Expression Control -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How easy is it to control your facial expressions?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="expression_control" value="easy" required>
+                                <label class="form-check-label">Easy</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="expression_control" value="normal" required>
+                                <label class="form-check-label">Normal</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="expression_control" value="difficult" required>
+                                <label class="form-check-label">Difficult</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="expression_control" value="very_difficult" required>
+                                <label class="form-check-label">Very difficult</label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-analytics me-2"></i>
+                                Analyze Facial Expressions
+                            </button>
+                        </div>
+                    </form>
+                    
+                    {% else %}
+                    <!-- Results Section -->
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Facial expression analysis completed successfully!
+                    </div>
+
+                    <!-- Analysis Results -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Facial Emotion Score</h5>
+                                    <h2 class="text-{% if results.facial_emotion_score > 0.7 %}danger{% elif results.facial_emotion_score > 0.4 %}warning{% else %}success{% endif %}">
+                                        {{ "%.1f"|format(results.facial_emotion_score * 100) }}%
+                                    </h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Expression Wellness</h5>
+                                    <h2 class="text-{% if results.expression_wellness_score > 0.7 %}danger{% elif results.expression_wellness_score > 0.4 %}warning{% else %}success{% endif %}">
+                                        {{ "%.1f"|format(results.expression_wellness_score * 100) }}%
+                                    </h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Risk Level -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Risk Level Assessment</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-{% if results.risk_level == 'high' %}danger{% elif results.risk_level == 'moderate' %}warning{% elif results.risk_level == 'mild' %}info{% else %}success{% endif %}">
+                                <h6 class="fw-bold text-uppercase">{{ results.risk_level|title }} Risk Level</h6>
+                                <p class="mb-0">Overall Facial Expression Score: {{ "%.1f"|format(results.overall_score * 100) }}%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insights -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Facial Expression Insights</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                {% for insight in results.insights %}
+                                <li class="mb-2">
+                                    <i class="fas fa-lightbulb text-warning me-2"></i>
+                                    {{ insight }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Recommendations</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                {% for recommendation in recommendations %}
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    {{ recommendation }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('facial_analysis') }}" class="btn btn-secondary">
+                            <i class="fas fa-redo me-2"></i>
+                            Take Assessment Again
+                        </a>
+                        <a href="{{ url_for('index') }}" class="btn btn-success">
+                            <i class="fas fa-home me-2"></i>
+                            Return to Home
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

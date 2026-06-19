@@ -1,0 +1,595 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Reports - MindGuard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Reports Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-primary-dark mb-2">
+                        <i class="fas fa-file-medical me-2"></i>Analysis Reports & History
+                    </h1>
+                    <p class="text-muted mb-0">Comprehensive analysis history and trends</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" onclick="exportReports()">
+                        <i class="fas fa-download me-2"></i>Export Data
+                    </button>
+                    <a href="{{ url_for('analyze') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>New Analysis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-2">
+                        <i class="fas fa-chart-bar text-primary" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">{{ total_sessions }}</h4>
+                    <p class="text-muted mb-0">Total Analyses</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-2">
+                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">
+                        {% set high_risk = 0 %}
+                        {% for risk, count in risk_distribution %}
+                            {% if risk in ['high', 'crisis'] %}
+                                {% set high_risk = high_risk + count %}
+                            {% endif %}
+                        {% endfor %}
+                        {{ high_risk }}
+                    </h4>
+                    <p class="text-muted mb-0">High Risk Cases</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-2">
+                        <i class="fas fa-heart text-success" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">{{ emotion_distribution|length }}</h4>
+                    <p class="text-muted mb-0">Emotion Types</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-2">
+                        <i class="fas fa-calendar-week text-info" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">{{ daily_counts|length }}</h4>
+                    <p class="text-muted mb-0">Active Days</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4 mb-4">
+        <!-- Risk Distribution Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-chart-pie me-2 text-primary"></i>Risk Level Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="riskDistributionChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Emotion Distribution Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-smile me-2 text-success"></i>Emotion Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="emotionDistributionChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Weekly Trend Chart -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-chart-line me-2 text-info"></i>Weekly Analysis Trend
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="weeklyTrendChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis History Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0 fw-bold">
+                            <i class="fas fa-history me-2 text-primary"></i>Analysis History
+                        </h5>
+                        <div class="d-flex gap-2">
+                            <!-- Filter Options -->
+                            <select class="form-select form-select-sm" id="riskFilter" onchange="filterResults()">
+                                <option value="">All Risk Levels</option>
+                                <option value="minimal">Minimal</option>
+                                <option value="low">Low</option>
+                                <option value="moderate">Moderate</option>
+                                <option value="high">High</option>
+                                <option value="crisis">Crisis</option>
+                            </select>
+                            
+                            <select class="form-select form-select-sm" id="emotionFilter" onchange="filterResults()">
+                                <option value="">All Emotions</option>
+                                <option value="joy">Joy</option>
+                                <option value="sadness">Sadness</option>
+                                <option value="anger">Anger</option>
+                                <option value="fear">Fear</option>
+                                <option value="disgust">Disgust</option>
+                                <option value="surprise">Surprise</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if sessions.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="border-0 py-3">Date & Time</th>
+                                    <th class="border-0 py-3">Risk Level</th>
+                                    <th class="border-0 py-3">Depression Score</th>
+                                    <th class="border-0 py-3">Dominant Emotion</th>
+                                    <th class="border-0 py-3">Confidence</th>
+                                    <th class="border-0 py-3">Text Preview</th>
+                                    <th class="border-0 py-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in sessions.items %}
+                                <tr class="analysis-row" 
+                                    data-risk="{{ session.risk_level }}" 
+                                    data-emotion="{{ session.dominant_emotion or '' }}">
+                                    <td class="py-3">
+                                        <div class="fw-bold">{{ session.timestamp.strftime('%Y-%m-%d') }}</div>
+                                        <small class="text-muted">{{ session.timestamp.strftime('%H:%M:%S') }}</small>
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="badge bg-{{ 'danger' if session.risk_level == 'crisis' else 'warning' if session.risk_level == 'high' else 'info' if session.risk_level == 'moderate' else 'success' }}">
+                                            {{ session.risk_level.title() }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress me-2" style="width: 60px; height: 8px;">
+                                                <div class="progress-bar bg-{{ 'danger' if session.depression_score > 0.7 else 'warning' if session.depression_score > 0.4 else 'success' }}" 
+                                                     style="width: {{ (session.depression_score * 100)|round }}%"></div>
+                                            </div>
+                                            <small class="text-muted">{{ "%.3f"|format(session.depression_score) }}</small>
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        {% if session.dominant_emotion %}
+                                        <span class="text-capitalize">
+                                            <i class="fas fa-{{ 'smile' if session.dominant_emotion == 'joy' else 'frown' if session.dominant_emotion == 'sadness' else 'angry' if session.dominant_emotion == 'anger' else 'meh' }} me-1"></i>
+                                            {{ session.dominant_emotion }}
+                                        </span>
+                                        {% else %}
+                                        <span class="text-muted">Unknown</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="progress" style="width: 50px; height: 6px;">
+                                            <div class="progress-bar" style="width: {{ (session.confidence * 100)|round }}%"></div>
+                                        </div>
+                                        <small class="text-muted">{{ (session.confidence * 100)|round }}%</small>
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="text-truncate" style="max-width: 200px;">
+                                            <small class="text-muted">{{ session.input_text[:100] }}{% if session.input_text|length > 100 %}...{% endif %}</small>
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" 
+                                                    onclick="viewDetails({{ session.id }})"
+                                                    title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            {% if session.risk_level in ['high', 'crisis'] %}
+                                            <a href="{{ url_for('crisis_intervention', session_id=session.id) }}" 
+                                               class="btn btn-outline-warning"
+                                               title="Crisis Resources">
+                                                <i class="fas fa-exclamation-triangle"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if sessions.pages > 1 %}
+                    <div class="card-footer bg-white border-0">
+                        <nav aria-label="Analysis pagination">
+                            <ul class="pagination justify-content-center mb-0">
+                                {% if sessions.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('reports', page=sessions.prev_num) }}">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </a>
+                                </li>
+                                {% endif %}
+                                
+                                {% for page in sessions.iter_pages() %}
+                                    {% if page %}
+                                        {% if page != sessions.page %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('reports', page=page) }}">{{ page }}</a>
+                                        </li>
+                                        {% else %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ page }}</span>
+                                        </li>
+                                        {% endif %}
+                                    {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if sessions.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('reports', page=sessions.next_num) }}">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+                    
+                    {% else %}
+                    <!-- Empty State -->
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-medical text-muted" style="font-size: 4rem;"></i>
+                        <h5 class="text-muted mt-3">No Analysis Reports</h5>
+                        <p class="text-muted">No analysis sessions have been conducted yet.</p>
+                        <a href="{{ url_for('analyze') }}" class="btn btn-primary">
+                            <i class="fas fa-comments me-2"></i>Start First Analysis
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analysis Details Modal -->
+<div class="modal fade" id="analysisDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-bar me-2"></i>Detailed Analysis Report
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="analysisDetailsBody">
+                <!-- Details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="downloadIndividualReport()">
+                    <i class="fas fa-download me-2"></i>Download Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    initializeCharts();
+});
+
+function initializeCharts() {
+    // Risk Distribution Chart
+    const riskCtx = document.getElementById('riskDistributionChart').getContext('2d');
+    new Chart(riskCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for risk, count in risk_distribution %}'{{ risk.title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+            datasets: [{
+                data: [{% for risk, count in risk_distribution %}{{ count }}{% if not loop.last %},{% endif %}{% endfor %}],
+                backgroundColor: [
+                    '#28a745', // Low
+                    '#17a2b8', // Moderate  
+                    '#ffc107', // High
+                    '#dc3545'  // Crisis
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+    
+    // Emotion Distribution Chart
+    const emotionCtx = document.getElementById('emotionDistributionChart').getContext('2d');
+    new Chart(emotionCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for emotion, count in emotion_distribution %}'{{ emotion.title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Count',
+                data: [{% for emotion, count in emotion_distribution %}{{ count }}{% if not loop.last %},{% endif %}{% endfor %}],
+                backgroundColor: [
+                    '#ffc107', // Joy
+                    '#6f42c1', // Sadness
+                    '#dc3545', // Anger
+                    '#fd7e14', // Fear
+                    '#6c757d', // Disgust
+                    '#20c997'  // Surprise
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    // Weekly Trend Chart
+    const weeklyCtx = document.getElementById('weeklyTrendChart').getContext('2d');
+    const weeklyData = {{ daily_counts | tojson | safe }};
+    
+    new Chart(weeklyCtx, {
+        type: 'line',
+        data: {
+            labels: Object.keys(weeklyData),
+            datasets: [{
+                label: 'Daily Analyses',
+                data: Object.values(weeklyData),
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function filterResults() {
+    const riskFilter = document.getElementById('riskFilter').value;
+    const emotionFilter = document.getElementById('emotionFilter').value;
+    const rows = document.querySelectorAll('.analysis-row');
+    
+    rows.forEach(row => {
+        const risk = row.dataset.risk;
+        const emotion = row.dataset.emotion;
+        
+        const riskMatch = !riskFilter || risk === riskFilter;
+        const emotionMatch = !emotionFilter || emotion === emotionFilter;
+        
+        if (riskMatch && emotionMatch) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+let currentSessionId = null;
+
+function viewDetails(sessionId) {
+    currentSessionId = sessionId;
+    const modal = new bootstrap.Modal(document.getElementById('analysisDetailsModal'));
+    const modalBody = document.getElementById('analysisDetailsBody');
+    
+    // Show loading
+    modalBody.innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted">Loading analysis details...</p>
+        </div>
+    `;
+    
+    modal.show();
+    
+    fetch(`/api/analysis/${sessionId}`)
+        .then(response => response.json())
+        .then(data => {
+            modalBody.innerHTML = generateDetailedReport(data);
+        })
+        .catch(error => {
+            modalBody.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error loading analysis details. Please try again.
+                </div>
+            `;
+        });
+}
+
+function generateDetailedReport(data) {
+    return `
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h6 class="fw-bold border-bottom pb-2">Risk Assessment</h6>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Risk Level:</span>
+                        <span class="badge bg-${getRiskBadgeColor(data.risk_level)}">${data.risk_level.toUpperCase()}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Depression Score:</span>
+                        <span>${data.depression_score.toFixed(3)}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Confidence:</span>
+                        <span>${Math.round(data.confidence * 100)}%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <h6 class="fw-bold border-bottom pb-2">Emotional Profile</h6>
+                <div class="mb-3">
+                    ${data.emotions ? Object.entries(data.emotions).map(([emotion, score]) => 
+                        `<div class="d-flex justify-content-between mb-1">
+                            <span class="text-capitalize">${emotion}:</span>
+                            <span>${Math.round(score * 100)}%</span>
+                        </div>`
+                    ).join('') : ''}
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <h6 class="fw-bold border-bottom pb-2">Text Metrics</h6>
+                <div class="row text-center">
+                    <div class="col-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">${data.word_count}</h5>
+                                <p class="card-text small text-muted">Words</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">${data.sentence_count}</h5>
+                                <p class="card-text small text-muted">Sentences</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">${data.indicators ? data.indicators.length : 0}</h5>
+                                <p class="card-text small text-muted">Indicators</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">${new Date(data.timestamp).toLocaleDateString()}</h5>
+                                <p class="card-text small text-muted">Date</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            ${data.indicators && data.indicators.length > 0 ? `
+            <div class="col-12">
+                <h6 class="fw-bold border-bottom pb-2">Detected Indicators</h6>
+                <div class="indicators-grid">
+                    ${data.indicators.map(indicator => 
+                        `<span class="badge bg-light text-dark border me-1 mb-1">${indicator.indicator || indicator}</span>`
+                    ).join('')}
+                </div>
+            </div>
+            ` : ''}
+        </div>
+    `;
+}
+
+function getRiskBadgeColor(riskLevel) {
+    switch(riskLevel.toLowerCase()) {
+        case 'crisis': return 'danger';
+        case 'high': return 'warning';
+        case 'moderate': return 'info';
+        case 'low': return 'success';
+        default: return 'secondary';
+    }
+}
+
+function exportReports() {
+    // Implement export functionality
+    alert('Export functionality would generate CSV/PDF reports of all analysis data.');
+}
+
+function downloadIndividualReport() {
+    if (currentSessionId) {
+        window.location.href = `/download-analysis-report/${currentSessionId}`;
+    } else {
+        alert('No session selected.');
+    }
+}
+</script>
+{% endblock %}

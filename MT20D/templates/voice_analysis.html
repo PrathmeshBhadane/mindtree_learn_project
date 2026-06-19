@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Voice Pattern Analysis - MindGuard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">
+                        <i class="fas fa-microphone-alt me-2"></i>
+                        Voice Pattern Analysis
+                    </h2>
+                    <p class="mb-0">Simulated voice analysis through self-assessment questionnaire</p>
+                </div>
+                
+                <div class="card-body">
+                    {% if not show_results %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        This questionnaire simulates voice pattern analysis by asking about your recent speaking patterns. Answer honestly based on how you've felt and spoken over the past week.
+                    </div>
+                    
+                    <form method="post" action="{{ url_for('voice_analysis') }}">
+                        <!-- Speaking Pace -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How has your speaking pace changed recently?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speaking_pace_change" value="much_slower" required>
+                                <label class="form-check-label">Much slower than usual</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speaking_pace_change" value="slower" required>
+                                <label class="form-check-label">Slower than usual</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speaking_pace_change" value="normal" required>
+                                <label class="form-check-label">About the same as usual</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speaking_pace_change" value="faster" required>
+                                <label class="form-check-label">Faster than usual</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speaking_pace_change" value="much_faster" required>
+                                <label class="form-check-label">Much faster than usual</label>
+                            </div>
+                        </div>
+
+                        <!-- Voice Volume -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How has your voice volume changed recently?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voice_volume_change" value="much_quieter" required>
+                                <label class="form-check-label">Much quieter than usual</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voice_volume_change" value="quieter" required>
+                                <label class="form-check-label">Quieter than usual</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voice_volume_change" value="normal" required>
+                                <label class="form-check-label">About the same as usual</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voice_volume_change" value="louder" required>
+                                <label class="form-check-label">Louder than usual</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voice_volume_change" value="much_louder" required>
+                                <label class="form-check-label">Much louder than usual</label>
+                            </div>
+                        </div>
+
+                        <!-- Speech Hesitation -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How often do you hesitate or pause when speaking?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speech_hesitation" value="never" required>
+                                <label class="form-check-label">Never</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speech_hesitation" value="rarely" required>
+                                <label class="form-check-label">Rarely</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speech_hesitation" value="sometimes" required>
+                                <label class="form-check-label">Sometimes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speech_hesitation" value="often" required>
+                                <label class="form-check-label">Often</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speech_hesitation" value="always" required>
+                                <label class="form-check-label">Always</label>
+                            </div>
+                        </div>
+
+                        <!-- Voice Trembling -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How often does your voice tremble or shake?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voice_trembling" value="never" required>
+                                <label class="form-check-label">Never</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voice_trembling" value="rarely" required>
+                                <label class="form-check-label">Rarely</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voice_trembling" value="sometimes" required>
+                                <label class="form-check-label">Sometimes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voice_trembling" value="often" required>
+                                <label class="form-check-label">Often</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voice_trembling" value="always" required>
+                                <label class="form-check-label">Always</label>
+                            </div>
+                        </div>
+
+                        <!-- Speech Clarity -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How clear is your speech lately?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speech_clarity" value="very_clear" required>
+                                <label class="form-check-label">Very clear</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speech_clarity" value="clear" required>
+                                <label class="form-check-label">Clear</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speech_clarity" value="unclear" required>
+                                <label class="form-check-label">Unclear</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speech_clarity" value="very_unclear" required>
+                                <label class="form-check-label">Very unclear</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="speech_clarity" value="mumbling" required>
+                                <label class="form-check-label">Mumbling</label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-analytics me-2"></i>
+                                Analyze Voice Patterns
+                            </button>
+                        </div>
+                    </form>
+                    
+                    {% else %}
+                    <!-- Results Section -->
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Voice pattern analysis completed successfully!
+                    </div>
+
+                    <!-- Analysis Results -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Voice Stress Score</h5>
+                                    <h2 class="text-{% if results.voice_stress_score > 0.7 %}danger{% elif results.voice_stress_score > 0.4 %}warning{% else %}success{% endif %}">
+                                        {{ "%.1f"|format(results.voice_stress_score * 100) }}%
+                                    </h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Speech Pattern Score</h5>
+                                    <h2 class="text-{% if results.speech_pattern_score > 0.7 %}danger{% elif results.speech_pattern_score > 0.4 %}warning{% else %}success{% endif %}">
+                                        {{ "%.1f"|format(results.speech_pattern_score * 100) }}%
+                                    </h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Risk Level -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Risk Level Assessment</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-{% if results.risk_level == 'high' %}danger{% elif results.risk_level == 'moderate' %}warning{% elif results.risk_level == 'mild' %}info{% else %}success{% endif %}">
+                                <h6 class="fw-bold text-uppercase">{{ results.risk_level|title }} Risk Level</h6>
+                                <p class="mb-0">Overall Voice Analysis Score: {{ "%.1f"|format(results.overall_score * 100) }}%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insights -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Voice Pattern Insights</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                {% for insight in results.insights %}
+                                <li class="mb-2">
+                                    <i class="fas fa-lightbulb text-warning me-2"></i>
+                                    {{ insight }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Recommendations</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                {% for recommendation in recommendations %}
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    {{ recommendation }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('voice_analysis') }}" class="btn btn-secondary">
+                            <i class="fas fa-redo me-2"></i>
+                            Take Assessment Again
+                        </a>
+                        <a href="{{ url_for('index') }}" class="btn btn-primary">
+                            <i class="fas fa-home me-2"></i>
+                            Return to Home
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

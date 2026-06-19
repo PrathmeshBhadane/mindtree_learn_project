@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MindGuard - Depression Prediction & Mental Health Support{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    
+    <!-- Meta tags for mental health app -->
+    <meta name="description" content="Professional depression prediction and mental health support system using advanced emotion detection and text analysis">
+    <meta name="keywords" content="mental health, depression prediction, emotion detection, crisis intervention, suicide prevention">
+    <meta name="robots" content="noindex, nofollow"> <!-- Privacy consideration for mental health app -->
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                <i class="fas fa-brain me-2 text-accent"></i>
+                <span class="fw-bold">MindGuard</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'index' }}" href="{{ url_for('index') }}">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-chart-line me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {{ 'active' if request.endpoint in ['analyze', 'voice_analysis', 'facial_analysis', 'heart_rate_analysis'] }}" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-analytics me-1"></i>Analysis Tools
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('analyze') }}">
+                                <i class="fas fa-comments me-2"></i>Text Analysis
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('voice_analysis') }}">
+                                <i class="fas fa-microphone-alt me-2"></i>Voice Pattern Analysis
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('facial_analysis') }}">
+                                <i class="fas fa-smile me-2"></i>Facial Expression Analysis
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('heart_rate_analysis') }}">
+                                <i class="fas fa-heartbeat me-2"></i>Heart Rate Analysis
+                            </a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'wellness_journey' }}" href="{{ url_for('wellness_journey') }}">
+                            <i class="fas fa-route me-1"></i>Wellness Journey
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'live_demo' }}" href="{{ url_for('live_demo') }}">
+                            <i class="fas fa-rocket me-1"></i>Live Demo
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'reports' }}" href="{{ url_for('reports') }}">
+                            <i class="fas fa-file-medical me-1"></i>Reports
+                        </a>
+                    </li>
+                </ul>
+                
+                <!-- Crisis hotline button always visible -->
+                <div class="navbar-nav">
+                    <a href="tel:988" class="btn btn-danger btn-sm crisis-btn">
+                        <i class="fas fa-phone me-1"></i>Crisis: 988
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{{ 'exclamation-circle' if category == 'error' else 'info-circle' if category == 'info' else 'check-circle' if category == 'success' else 'exclamation-triangle' }} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-primary-dark">Emergency Resources</h6>
+                    <div class="d-flex flex-column">
+                        <a href="tel:988" class="text-danger fw-bold mb-1">
+                            <i class="fas fa-phone me-1"></i>National Suicide Prevention Lifeline: 988
+                        </a>
+                        <a href="sms:741741" class="text-primary mb-1">
+                            <i class="fas fa-comment me-1"></i>Crisis Text Line: Text HOME to 741741
+                        </a>
+                        <a href="tel:911" class="text-warning fw-bold">
+                            <i class="fas fa-ambulance me-1"></i>Emergency Services: 911
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <h6 class="text-primary-dark">About MindGuard</h6>
+                    <p class="small text-muted mb-1">Professional depression prediction and mental health support system</p>
+                    <p class="small text-muted mb-0">
+                        <i class="fas fa-shield-alt me-1"></i>Confidential • Secure • Professional
+                    </p>
+                </div>
+            </div>
+            <hr class="my-3">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p class="small text-muted mb-0">
+                        <strong>Disclaimer:</strong> This tool is for educational and support purposes only. 
+                        It is not a substitute for professional medical advice, diagnosis, or treatment.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- Load charts.js only after Chart.js is loaded -->
+    <script>
+        window.addEventListener('load', function() {
+            if (typeof Chart !== 'undefined') {
+                const chartsScript = document.createElement('script');
+                chartsScript.src = "{{ url_for('static', filename='js/charts.js') }}";
+                document.head.appendChild(chartsScript);
+            } else {
+                console.log('Chart.js not available, skipping charts initialization');
+            }
+        });
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,518 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - MindGuard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Dashboard Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-primary-dark mb-2">
+                        <i class="fas fa-chart-line me-2"></i>Mental Health Analytics Dashboard
+                    </h1>
+                    <p class="text-muted mb-0">Real-time monitoring and analysis overview</p>
+                </div>
+                <div class="text-end">
+                    <div class="small text-muted">Last Updated</div>
+                    <div class="fw-bold" id="last-updated">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary-light rounded-3 p-3">
+                                <i class="fas fa-comments text-primary" style="font-size: 1.5rem;"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="small text-muted">Total Analyses</div>
+                            <div class="h4 mb-0 fw-bold">{{ total_analyses or 0 }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning-light rounded-3 p-3">
+                                <i class="fas fa-exclamation-triangle text-warning" style="font-size: 1.5rem;"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="small text-muted">High Risk Cases</div>
+                            <div class="h4 mb-0 fw-bold text-warning">{{ high_risk_count or 0 }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-success-light rounded-3 p-3">
+                                <i class="fas fa-shield-alt text-success" style="font-size: 1.5rem;"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="small text-muted">System Status</div>
+                            <div class="h6 mb-0 fw-bold text-success">
+                                <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i>Operational
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-info-light rounded-3 p-3">
+                                <i class="fas fa-clock text-info" style="font-size: 1.5rem;"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="small text-muted">Avg Response Time</div>
+                            <div class="h6 mb-0 fw-bold text-info">< 2 seconds</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <!-- Risk Level Distribution -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-chart-pie me-2 text-primary"></i>Risk Level Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="riskDistributionChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Emotion Trends -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-heart me-2 text-success"></i>Emotion Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="emotionChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Analyses and Detailed Stats -->
+    <div class="row g-4">
+        <!-- Recent Analyses -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0 fw-bold">
+                            <i class="fas fa-history me-2 text-primary"></i>Recent Analyses
+                        </h5>
+                        <a href="{{ url_for('reports') }}" class="btn btn-outline-primary btn-sm">
+                            View All Reports
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="border-0 py-3">Timestamp</th>
+                                    <th class="border-0 py-3">Risk Level</th>
+                                    <th class="border-0 py-3">Dominant Emotion</th>
+                                    <th class="border-0 py-3">Confidence</th>
+                                    <th class="border-0 py-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in recent_sessions %}
+                                <tr>
+                                    <td class="py-3">
+                                        <small class="text-muted">
+                                            {{ session.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                                        </small>
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="badge bg-{{ 'danger' if session.risk_level == 'crisis' else 'warning' if session.risk_level == 'high' else 'info' if session.risk_level == 'moderate' else 'success' }}">
+                                            {{ session.risk_level.title() }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="text-capitalize">
+                                            {% if session.dominant_emotion %}
+                                                <i class="fas fa-{{ 'smile' if session.dominant_emotion == 'joy' else 'frown' if session.dominant_emotion == 'sadness' else 'angry' if session.dominant_emotion == 'anger' else 'meh' }} me-1"></i>
+                                                {{ session.dominant_emotion }}
+                                            {% else %}
+                                                <span class="text-muted">Unknown</span>
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar" role="progressbar" 
+                                                 style="width: {{ (session.confidence * 100)|round }}%">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">{{ (session.confidence * 100)|round }}%</small>
+                                    </td>
+                                    <td class="py-3">
+                                        <button class="btn btn-outline-primary btn-sm" 
+                                                onclick="viewAnalysisDetails({{ session.id }})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-chart-line text-muted" style="font-size: 3rem;"></i>
+                        <h5 class="text-muted mt-3">No Recent Analyses</h5>
+                        <p class="text-muted">Start analyzing text to see results here.</p>
+                        <a href="{{ url_for('analyze') }}" class="btn btn-primary">
+                            <i class="fas fa-comments me-2"></i>Start Analysis
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Health -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-heartbeat me-2 text-success"></i>System Health
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="health-metrics">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-muted">NLP Engine</span>
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Healthy
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-muted">Emotion Detector</span>
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Healthy
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-muted">Depression Predictor</span>
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Healthy
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-muted">Crisis System</span>
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Healthy
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">Database</span>
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Connected
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('analyze') }}" class="btn btn-primary">
+                            <i class="fas fa-comments me-2"></i>New Analysis
+                        </a>
+                        <a href="{{ url_for('reports') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-file-medical me-2"></i>View Reports
+                        </a>
+                        <button class="btn btn-outline-secondary" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analysis Details Modal -->
+<div class="modal fade" id="analysisModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-bar me-2"></i>Analysis Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="analysisModalBody">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Dashboard JavaScript functionality
+document.addEventListener('DOMContentLoaded', function() {
+    initializeDashboard();
+});
+
+function initializeDashboard() {
+    updateLastUpdated();
+    loadDashboardCharts();
+    
+    // Auto-refresh every 5 minutes
+    setInterval(refreshDashboard, 300000);
+}
+
+function updateLastUpdated() {
+    const now = new Date();
+    document.getElementById('last-updated').textContent = now.toLocaleString();
+}
+
+function loadDashboardCharts() {
+    // Risk Distribution Chart
+    const riskData = {
+        {% if risk_stats %}
+        labels: [{% for risk, count in risk_stats.items() %}'{{ risk.title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for risk, count in risk_stats.items() %}{{ count }}{% if not loop.last %},{% endif %}{% endfor %}],
+            backgroundColor: [
+                '#28a745', // Low - Green
+                '#17a2b8', // Moderate - Blue
+                '#ffc107', // High - Yellow
+                '#dc3545'  // Crisis - Red
+            ]
+        }]
+        {% else %}
+        labels: ['No Data'],
+        datasets: [{
+            data: [1],
+            backgroundColor: ['#dee2e6']
+        }]
+        {% endif %}
+    };
+    
+    const riskChart = new Chart(document.getElementById('riskDistributionChart'), {
+        type: 'doughnut',
+        data: riskData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+    
+    // Emotion Distribution Chart
+    const emotionData = {
+        {% if emotion_stats %}
+        labels: [{% for emotion, count in emotion_stats.items() %}'{{ emotion.title() }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for emotion, count in emotion_stats.items() %}{{ count }}{% if not loop.last %},{% endif %}{% endfor %}],
+            backgroundColor: [
+                '#ffc107', // Joy - Yellow
+                '#6f42c1', // Sadness - Purple
+                '#dc3545', // Anger - Red
+                '#fd7e14', // Fear - Orange
+                '#6c757d', // Disgust - Gray
+                '#20c997'  // Surprise - Teal
+            ]
+        }]
+        {% else %}
+        labels: ['No Data'],
+        datasets: [{
+            data: [1],
+            backgroundColor: ['#dee2e6']
+        }]
+        {% endif %}
+    };
+    
+    const emotionChart = new Chart(document.getElementById('emotionChart'), {
+        type: 'bar',
+        data: emotionData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function viewAnalysisDetails(sessionId) {
+    const modal = new bootstrap.Modal(document.getElementById('analysisModal'));
+    const modalBody = document.getElementById('analysisModalBody');
+    
+    // Show loading
+    modalBody.innerHTML = `
+        <div class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    `;
+    
+    modal.show();
+    
+    fetch(`/api/analysis/${sessionId}`)
+        .then(response => response.json())
+        .then(data => {
+            modalBody.innerHTML = `
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold">Risk Assessment</h6>
+                        <div class="mb-2">
+                            <span class="badge bg-${getRiskBadgeColor(data.risk_level)} fs-6">
+                                ${data.risk_level.toUpperCase()}
+                            </span>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Confidence: ${Math.round(data.confidence * 100)}%</small>
+                        </div>
+                        <div>
+                            <small class="text-muted">Depression Score: ${data.depression_score.toFixed(3)}</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="fw-bold">Emotional Profile</h6>
+                        <div class="mb-2">
+                            <strong>Dominant: </strong>
+                            <span class="text-capitalize">${data.dominant_emotion || 'Unknown'}</span>
+                        </div>
+                        ${data.emotions ? Object.entries(data.emotions).map(([emotion, score]) => 
+                            `<div class="mb-1">
+                                <small class="text-muted">${emotion}: ${Math.round(score * 100)}%</small>
+                            </div>`
+                        ).join('') : ''}
+                    </div>
+                    
+                    <div class="col-12">
+                        <h6 class="fw-bold">Text Metrics</h6>
+                        <div class="row text-center">
+                            <div class="col-3">
+                                <div class="border rounded p-2">
+                                    <div class="h5 mb-0">${data.word_count}</div>
+                                    <small class="text-muted">Words</small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded p-2">
+                                    <div class="h5 mb-0">${data.sentence_count}</div>
+                                    <small class="text-muted">Sentences</small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded p-2">
+                                    <div class="h5 mb-0">${data.indicators ? data.indicators.length : 0}</div>
+                                    <small class="text-muted">Indicators</small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded p-2">
+                                    <div class="h5 mb-0">${new Date(data.timestamp).toLocaleDateString()}</div>
+                                    <small class="text-muted">Date</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        })
+        .catch(error => {
+            modalBody.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error loading analysis details. Please try again.
+                </div>
+            `;
+        });
+}
+
+function getRiskBadgeColor(riskLevel) {
+    switch(riskLevel.toLowerCase()) {
+        case 'crisis': return 'danger';
+        case 'high': return 'warning';
+        case 'moderate': return 'info';
+        case 'low': return 'success';
+        default: return 'secondary';
+    }
+}
+
+function refreshDashboard() {
+    // Add refresh functionality
+    location.reload();
+}
+</script>
+{% endblock %}

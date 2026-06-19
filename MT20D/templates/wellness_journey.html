@@ -1,0 +1,629 @@
+{% extends "base.html" %}
+
+{% block title %}Wellness Journey - Comprehensive Assessment{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    {% if step == '1' %}
+    <!-- Step 1: Consent & Onboarding -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient bg-primary text-white py-4">
+                    <h2 class="mb-0 text-center">
+                        <i class="fas fa-route me-2"></i>
+                        Welcome to Your Wellness Journey
+                    </h2>
+                    <p class="text-center mb-0 mt-2">A comprehensive approach to mental health support</p>
+                </div>
+                
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-primary" style="width: 16%"></div>
+                        </div>
+                        <small class="text-muted">Step 1 of 6</small>
+                    </div>
+
+                    <div class="alert alert-info border-0 mb-4">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-shield-alt me-2"></i>Important Consent Information
+                        </h5>
+                        <p class="mb-3">This is an educational and self-help tool designed to provide supportive information about mental health and emotional well-being.</p>
+                        
+                        <div class="bg-white p-3 rounded mb-3">
+                            <h6 class="fw-bold text-danger">⚠️ This tool is NOT:</h6>
+                            <ul class="mb-0">
+                                <li>A medical diagnosis or professional assessment</li>
+                                <li>A substitute for professional mental health care</li>
+                                <li>Emergency mental health services</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white p-3 rounded">
+                            <h6 class="fw-bold text-success">✅ If you are in crisis:</h6>
+                            <ul class="mb-0">
+                                <li><strong>Call 988</strong> - National Suicide Prevention Lifeline</li>
+                                <li><strong>Text HOME to 741741</strong> - Crisis Text Line</li>
+                                <li><strong>Call 911</strong> - Emergency Services</li>
+                                <li>Contact your local emergency mental health services</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        <input type="hidden" name="current_step" value="1">
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Age Verification</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="age_verification" value="18+" required>
+                                <label class="form-check-label">I am 18 years of age or older</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="age_verification" value="under_18" required>
+                                <label class="form-check-label">I am under 18 years old</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Basic Information (Optional)</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Nickname/Pseudonym</label>
+                                    <input type="text" class="form-control" name="nickname" placeholder="How would you like to be addressed?">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Age Group</label>
+                                    <select class="form-select" name="age_group">
+                                        <option value="">Select age group</option>
+                                        <option value="18-24">18-24</option>
+                                        <option value="25-34">25-34</option>
+                                        <option value="35-44">35-44</option>
+                                        <option value="45-54">45-54</option>
+                                        <option value="55-64">55-64</option>
+                                        <option value="65+">65+</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Country/Region (for local helpline information)</label>
+                                <select class="form-select" name="country">
+                                    <option value="">Select country</option>
+                                    <option value="US">United States</option>
+                                    <option value="IN">India</option>
+                                    <option value="CA">Canada</option>
+                                    <option value="UK">United Kingdom</option>
+                                    <option value="AU">Australia</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" name="consent" required>
+                            <label class="form-check-label">
+                                <strong>I understand and consent to the following:</strong>
+                                <ul class="mt-2 small">
+                                    <li>This is not a medical diagnosis or professional assessment</li>
+                                    <li>If I am in crisis, I will contact emergency services immediately</li>
+                                    <li>I will answer questions honestly to receive meaningful insights</li>
+                                    <li>I can stop the assessment at any time</li>
+                                    <li>My responses will be used only to provide personalized insights and resources</li>
+                                </ul>
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-arrow-right me-2"></i>Begin Wellness Journey
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% elif step == '2' %}
+    <!-- Step 2: Stress Factors & Life Events -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient bg-info text-white py-4">
+                    <h4 class="mb-0 text-center">
+                        <i class="fas fa-heart me-2"></i>Life Stressors & Recent Events
+                    </h4>
+                    <p class="text-center mb-0 mt-2">Understanding what's affecting you right now</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-info" style="width: 33%"></div>
+                        </div>
+                        <small class="text-muted">Step 2 of 6</small>
+                    </div>
+
+                    <form method="POST">
+                        <input type="hidden" name="current_step" value="2">
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Which of these stress factors are currently affecting you? (Select all that apply)</h6>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="stress_factors" value="relationship_issues">
+                                        <label class="form-check-label">Relationship issues</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="stress_factors" value="family_conflict">
+                                        <label class="form-check-label">Family conflict</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="stress_factors" value="job_academic_stress">
+                                        <label class="form-check-label">Job or academic stress</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="stress_factors" value="financial_issues">
+                                        <label class="form-check-label">Financial issues</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="stress_factors" value="health_concerns">
+                                        <label class="form-check-label">Health concerns</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="stress_factors" value="bullying_harassment">
+                                        <label class="form-check-label">Bullying or harassment</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="stress_factors" value="recent_trauma">
+                                        <label class="form-check-label">Recent trauma or loss</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="stress_factors" value="other">
+                                        <label class="form-check-label">Other stressors</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('wellness_journey', step='1') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Previous
+                            </a>
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-arrow-right me-2"></i>Continue
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% elif step == '3' %}
+    <!-- Step 3: Emotional & Behavioral Symptoms -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient bg-warning text-dark py-4">
+                    <h4 class="mb-0 text-center">
+                        <i class="fas fa-brain me-2"></i>Emotional & Behavioral Patterns
+                    </h4>
+                    <p class="text-center mb-0 mt-2">How you've been feeling over the past 2 weeks</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-warning" style="width: 50%"></div>
+                        </div>
+                        <small class="text-muted">Step 3 of 6</small>
+                    </div>
+
+                    <form method="POST">
+                        <input type="hidden" name="current_step" value="3">
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Over the past 2 weeks, how often have you experienced:</h6>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-borderless">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th class="text-center small">Not at all</th>
+                                            <th class="text-center small">Several days</th>
+                                            <th class="text-center small">More than half</th>
+                                            <th class="text-center small">Nearly every day</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="fw-bold">Feeling sad, down, or hopeless</td>
+                                            <td class="text-center"><input type="radio" name="sadness" value="0"></td>
+                                            <td class="text-center"><input type="radio" name="sadness" value="1"></td>
+                                            <td class="text-center"><input type="radio" name="sadness" value="2"></td>
+                                            <td class="text-center"><input type="radio" name="sadness" value="3"></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Little interest or pleasure in activities</td>
+                                            <td class="text-center"><input type="radio" name="anhedonia" value="0"></td>
+                                            <td class="text-center"><input type="radio" name="anhedonia" value="1"></td>
+                                            <td class="text-center"><input type="radio" name="anhedonia" value="2"></td>
+                                            <td class="text-center"><input type="radio" name="anhedonia" value="3"></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Trouble sleeping or sleeping too much</td>
+                                            <td class="text-center"><input type="radio" name="sleep_issues" value="0"></td>
+                                            <td class="text-center"><input type="radio" name="sleep_issues" value="1"></td>
+                                            <td class="text-center"><input type="radio" name="sleep_issues" value="2"></td>
+                                            <td class="text-center"><input type="radio" name="sleep_issues" value="3"></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Feeling tired or having little energy</td>
+                                            <td class="text-center"><input type="radio" name="fatigue" value="0"></td>
+                                            <td class="text-center"><input type="radio" name="fatigue" value="1"></td>
+                                            <td class="text-center"><input type="radio" name="fatigue" value="2"></td>
+                                            <td class="text-center"><input type="radio" name="fatigue" value="3"></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Poor appetite or overeating</td>
+                                            <td class="text-center"><input type="radio" name="appetite" value="0"></td>
+                                            <td class="text-center"><input type="radio" name="appetite" value="1"></td>
+                                            <td class="text-center"><input type="radio" name="appetite" value="2"></td>
+                                            <td class="text-center"><input type="radio" name="appetite" value="3"></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Trouble concentrating</td>
+                                            <td class="text-center"><input type="radio" name="concentration" value="0"></td>
+                                            <td class="text-center"><input type="radio" name="concentration" value="1"></td>
+                                            <td class="text-center"><input type="radio" name="concentration" value="2"></td>
+                                            <td class="text-center"><input type="radio" name="concentration" value="3"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('wellness_journey', step='2') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Previous
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-arrow-right me-2"></i>Continue
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% elif step == '4' %}
+    <!-- Step 4: Safety Risk Questions -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient bg-danger text-white py-4">
+                    <h4 class="mb-0 text-center">
+                        <i class="fas fa-shield-alt me-2"></i>Safety & Protective Factors
+                    </h4>
+                    <p class="text-center mb-0 mt-2">These questions help us understand your current safety and support</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-danger" style="width: 67%"></div>
+                        </div>
+                        <small class="text-muted">Step 4 of 6</small>
+                    </div>
+
+                    <div class="alert alert-warning border-0 mb-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Remember:</strong> If you're having thoughts of self-harm, please reach out for help immediately. You are not alone.
+                    </div>
+
+                    <form method="POST">
+                        <input type="hidden" name="current_step" value="4">
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Safety Questions (please answer honestly):</h6>
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">In the past month, have you had thoughts of harming yourself?</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="self_harm_thoughts" value="never" required>
+                                    <label class="form-check-label">Never</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="self_harm_thoughts" value="rarely" required>
+                                    <label class="form-check-label">Rarely</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="self_harm_thoughts" value="sometimes" required>
+                                    <label class="form-check-label">Sometimes</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="self_harm_thoughts" value="often" required>
+                                    <label class="form-check-label">Often</label>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Do you have access to means of self-harm?</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="access_means" value="no" required>
+                                    <label class="form-check-label">No</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="access_means" value="yes_but_no_plan" required>
+                                    <label class="form-check-label">Yes, but no specific plan</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="access_means" value="yes_with_plan" required>
+                                    <label class="form-check-label">Yes, and I have thought about a plan</label>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Have you ever attempted to harm yourself before?</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="past_attempts" value="never" required>
+                                    <label class="form-check-label">Never</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="past_attempts" value="more_than_year" required>
+                                    <label class="form-check-label">Yes, more than a year ago</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="past_attempts" value="within_year" required>
+                                    <label class="form-check-label">Yes, within the past year</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3 text-success">Protective Factors:</h6>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Do you have supportive family or friends you can talk to?</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="social_support" value="strong_support" required>
+                                    <label class="form-check-label">Yes, strong support system</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="social_support" value="some_support" required>
+                                    <label class="form-check-label">Some support available</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="social_support" value="little_support" required>
+                                    <label class="form-check-label">Little support</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="social_support" value="no_support" required>
+                                    <label class="form-check-label">No support</label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Would you be willing to seek professional counseling if recommended?</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="counseling_willingness" value="very_willing" required>
+                                    <label class="form-check-label">Very willing</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="counseling_willingness" value="somewhat_willing" required>
+                                    <label class="form-check-label">Somewhat willing</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="counseling_willingness" value="unsure" required>
+                                    <label class="form-check-label">Unsure</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="counseling_willingness" value="not_willing" required>
+                                    <label class="form-check-label">Not willing</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('wellness_journey', step='3') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Previous
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-arrow-right me-2"></i>Continue
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% elif step == '5' %}
+    <!-- Step 5: Self-Introspection Text -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient bg-success text-white py-4">
+                    <h4 class="mb-0 text-center">
+                        <i class="fas fa-pen-alt me-2"></i>Your Personal Reflection
+                    </h4>
+                    <p class="text-center mb-0 mt-2">Share your thoughts and feelings in your own words</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: 83%"></div>
+                        </div>
+                        <small class="text-muted">Step 5 of 6</small>
+                    </div>
+
+                    <div class="alert alert-info border-0 mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Express yourself freely.</strong> This is your space to share what's on your mind. Write as much or as little as you feel comfortable with.
+                    </div>
+
+                    <form method="POST">
+                        <input type="hidden" name="current_step" value="5">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">How are you feeling right now? Describe your current emotional state (positive or negative):</label>
+                            <textarea class="form-control" name="current_feelings" rows="4" 
+                                placeholder="Take your time to express how you're feeling right now. There are no right or wrong answers..."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">What challenges or difficulties are affecting you the most?</label>
+                            <textarea class="form-control" name="main_challenges" rows="4" 
+                                placeholder="Share what's been weighing on your mind or causing you stress..."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">What positive things or reasons for living keep you going?</label>
+                            <textarea class="form-control" name="reasons_living" rows="4" 
+                                placeholder="Think about people, goals, activities, or values that give your life meaning..."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Is there anything else you'd like to share about how you've been feeling lately?</label>
+                            <textarea class="form-control" name="additional_thoughts" rows="4" 
+                                placeholder="Any other thoughts, concerns, or experiences you'd like to mention..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('wellness_journey', step='4') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Previous
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-chart-line me-2"></i>Complete Assessment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% elif step == 'results' %}
+    <!-- Step 6: Results & Recommendations -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient bg-primary text-white py-4">
+                    <h3 class="mb-0 text-center">
+                        <i class="fas fa-chart-line me-2"></i>Your Wellness Journey Results
+                    </h3>
+                    <p class="text-center mb-0 mt-2">Comprehensive assessment completed</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: 100%"></div>
+                        </div>
+                        <small class="text-success">Assessment Complete!</small>
+                    </div>
+
+                    <!-- Placeholder for comprehensive results -->
+                    <div class="alert alert-success border-0 mb-4">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-check-circle me-2"></i>Assessment Completed Successfully
+                        </h5>
+                        <p class="mb-0">Thank you for taking the time to complete this comprehensive wellness assessment. Your responses have been analyzed to provide personalized insights and recommendations.</p>
+                    </div>
+
+                    {% if analysis_results %}
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Risk Assessment</h5>
+                                    <h2 class="text-{{ analysis_results.risk_color }}">{{ analysis_results.risk_level }}</h2>
+                                    <p class="small text-muted">Score: {{ analysis_results.risk_score }}/20+</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Protective Factors</h5>
+                                    <h2 class="text-{{ analysis_results.protective_color }}">{{ analysis_results.protective_factors_level }}</h2>
+                                    <p class="small text-muted">Score: {{ analysis_results.protective_score }}/5+</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Crisis Alert -->
+                    {% if analysis_results.crisis_risk %}
+                    <div class="alert alert-danger border-0 mb-4">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Crisis Risk Detected
+                        </h5>
+                        <p class="mb-2"><strong>Immediate action required:</strong></p>
+                        <ul class="mb-0">
+                            <li><strong>Call 988</strong> - National Suicide Prevention Lifeline</li>
+                            <li><strong>Call 911</strong> - If in immediate danger</li>
+                            <li><strong>Text HOME to 741741</strong> - Crisis Text Line</li>
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <!-- Personalized Recommendations -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-heart me-2"></i>Personalized Recommendations
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if analysis_results.recommendations %}
+                                <ul class="list-unstyled mb-0">
+                                    {% for recommendation in analysis_results.recommendations %}
+                                    <li class="mb-2">
+                                        <i class="fas fa-arrow-right me-2 text-primary"></i>{{ recommendation }}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="mb-0">Complete the assessment to receive personalized recommendations.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Please complete the full assessment to see your personalized results.
+                    </div>
+                    {% endif %}
+
+                    <!-- Action buttons -->
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('wellness_journey', step='1') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-redo me-2"></i>Take Assessment Again
+                        </a>
+                        <a href="{{ url_for('download_wellness_report') }}" class="btn btn-primary">
+                            <i class="fas fa-download me-2"></i>Download Complete Report
+                        </a>
+                        <a href="{{ url_for('index') }}" class="btn btn-success">
+                            <i class="fas fa-home me-2"></i>Return to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Default fallback -->
+    <div class="text-center">
+        <h3>Welcome to the Wellness Journey</h3>
+        <p>Something went wrong. Please <a href="{{ url_for('wellness_journey', step='1') }}">start the assessment</a>.</p>
+    </div>
+    
+    {% endif %}
+</div>
+{% endblock %}

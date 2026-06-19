@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}Live Demo - Social Media Content Analysis{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Demo Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info border-0 shadow-sm">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-rocket fa-2x text-primary me-3"></i>
+                    <div>
+                        <h4 class="alert-heading mb-2">🚀 Live Demo Mode</h4>
+                        <p class="mb-0">
+                            <strong>Real-time social media content analysis</strong> - Copy and paste live posts from Twitter, Reddit, Facebook, forums, or any text content for immediate depression risk assessment and crisis intervention.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Input Section -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-gradient bg-primary text-white py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-paste me-2"></i>Paste Live Content
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if not show_results %}
+                    <form method="POST" id="liveDemoForm">
+                        <!-- Content Source -->
+                        <div class="mb-3">
+                            <label for="content_source" class="form-label fw-bold">
+                                Content Source:
+                            </label>
+                            <select class="form-select" id="content_source" name="content_source">
+                                <option value="social_media">Social Media Post</option>
+                                <option value="forum">Forum Comment</option>
+                                <option value="chat">Chat Message</option>
+                                <option value="email">Email Content</option>
+                                <option value="blog">Blog Post/Article</option>
+                                <option value="other">Other Text Content</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Text Input -->
+                        <div class="mb-3">
+                            <label for="text" class="form-label fw-bold">
+                                Paste Content Here:
+                            </label>
+                            <textarea 
+                                class="form-control" 
+                                id="text" 
+                                name="text" 
+                                rows="10" 
+                                placeholder="Copy and paste live social media posts, forum comments, chat messages, or any text content here for real-time analysis...
+
+Examples:
+- Twitter/X posts and threads
+- Reddit comments and posts  
+- Facebook status updates
+- Forum discussions
+- Chat conversations
+- Email content
+- Blog posts or articles
+
+The system will analyze for depression indicators, emotional patterns, and crisis keywords in real-time."
+                                required
+                                minlength="10"
+                            ></textarea>
+                            <div class="form-text">
+                                <small class="text-muted">
+                                    Minimum 10 characters required. All analysis is confidential and secure.
+                                </small>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">Character count: </small>
+                                <span id="charCount" class="fw-bold">0</span>
+                                <span class="text-muted">/ 10000</span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn">
+                                <i class="fas fa-bolt me-2"></i>Analyze Content Now
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Quick Demo Examples -->
+                    <div class="mt-4">
+                        <h6 class="fw-bold text-muted mb-3">Quick Demo Examples:</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-primary btn-sm" onclick="loadDemoExample('positive')">
+                                😊 Positive Post
+                            </button>
+                            <button class="btn btn-outline-warning btn-sm" onclick="loadDemoExample('concerning')">
+                                ⚠️ Concerning Post
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="loadDemoExample('crisis')">
+                                🚨 Crisis Content
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="col-lg-6">
+            {% if show_results %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient {% if analysis.risk_level == 'crisis' %}bg-danger{% elif analysis.risk_level == 'high' %}bg-warning{% elif analysis.risk_level == 'moderate' %}bg-info{% else %}bg-success{% endif %} text-white py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-chart-line me-2"></i>Live Analysis Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Content Source Badge -->
+                    <div class="mb-3">
+                        <span class="badge bg-secondary">
+                            <i class="fas fa-tag me-1"></i>{{ content_source|replace('_', ' ')|title }}
+                        </span>
+                        <span class="badge bg-info ms-2">
+                            <i class="fas fa-clock me-1"></i>{{ "%.2f"|format(analysis.detailed_analysis.analysis_time) }}s
+                        </span>
+                    </div>
+
+                    <!-- Risk Level Alert -->
+                    <div class="alert alert-{% if analysis.risk_level == 'crisis' %}danger{% elif analysis.risk_level == 'high' %}warning{% elif analysis.risk_level == 'moderate' %}info{% else %}success{% endif %} border-0">
+                        <h6 class="fw-bold mb-2">
+                            {% if analysis.risk_level == 'crisis' %}🚨 CRISIS LEVEL{% elif analysis.risk_level == 'high' %}⚠️ HIGH RISK{% elif analysis.risk_level == 'moderate' %}📊 MODERATE RISK{% else %}✅ LOW RISK{% endif %}
+                        </h6>
+                        <p class="mb-0">
+                            Depression Score: <strong>{{ "%.1f"|format(analysis.depression_score * 100) }}%</strong> 
+                            ({{ "%.1f"|format(analysis.confidence * 100) }}% confidence)
+                        </p>
+                    </div>
+
+                    <!-- Emotion Analysis -->
+                    <div class="card mb-3 bg-light">
+                        <div class="card-body p-3">
+                            <h6 class="fw-bold mb-2">Emotional Analysis</h6>
+                            <p class="mb-2">Dominant Emotion: <span class="badge bg-primary">{{ analysis.dominant_emotion|title }}</span></p>
+                            
+                            <!-- Emotion Breakdown -->
+                            <div class="row text-center">
+                                {% for emotion, score in analysis.emotions.items() %}
+                                <div class="col-4 mb-2">
+                                    <small class="text-muted d-block">{{ emotion|title }}</small>
+                                    <strong class="text-{% if score > 0.6 %}danger{% elif score > 0.3 %}warning{% else %}success{% endif %}">
+                                        {{ "%.1f"|format(score * 100) }}%
+                                    </strong>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Text Statistics -->
+                    <div class="card mb-3 bg-light">
+                        <div class="card-body p-3">
+                            <h6 class="fw-bold mb-2">Content Analysis</h6>
+                            <div class="row text-center">
+                                <div class="col-3">
+                                    <small class="text-muted d-block">Words</small>
+                                    <strong>{{ analysis.word_count }}</strong>
+                                </div>
+                                <div class="col-3">
+                                    <small class="text-muted d-block">Sentences</small>
+                                    <strong>{{ analysis.sentence_count }}</strong>
+                                </div>
+                                <div class="col-3">
+                                    <small class="text-muted d-block">Negative</small>
+                                    <strong class="text-danger">{{ analysis.negative_word_count }}</strong>
+                                </div>
+                                <div class="col-3">
+                                    <small class="text-muted d-block">Positive</small>
+                                    <strong class="text-success">{{ analysis.positive_word_count }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Indicators -->
+                    {% if analysis.depression_indicators %}
+                    <div class="card mb-3">
+                        <div class="card-body p-3">
+                            <h6 class="fw-bold mb-2 text-warning">
+                                <i class="fas fa-exclamation-triangle me-1"></i>Depression Indicators Found
+                            </h6>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for indicator in analysis.depression_indicators[:5] %}
+                                <span class="badge bg-warning text-dark">{{ indicator }}</span>
+                                {% endfor %}
+                                {% if analysis.depression_indicators|length > 5 %}
+                                <span class="badge bg-secondary">+{{ analysis.depression_indicators|length - 5 }} more</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Crisis Keywords -->
+                    {% if analysis.crisis_keywords %}
+                    <div class="card mb-3 border-danger">
+                        <div class="card-body p-3">
+                            <h6 class="fw-bold mb-2 text-danger">
+                                <i class="fas fa-exclamation-circle me-1"></i>Crisis Keywords Detected
+                            </h6>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for keyword in analysis.crisis_keywords[:3] %}
+                                <span class="badge bg-danger">{{ keyword }}</span>
+                                {% endfor %}
+                                {% if analysis.crisis_keywords|length > 3 %}
+                                <span class="badge bg-secondary">+{{ analysis.crisis_keywords|length - 3 }} more</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2">
+                        {% if analysis.risk_level in ['high', 'crisis'] %}
+                        <a href="{{ url_for('crisis_intervention', session_id=analysis.id) }}" class="btn btn-danger">
+                            <i class="fas fa-phone me-2"></i>View Crisis Resources
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('live_demo') }}" class="btn btn-secondary">
+                            <i class="fas fa-redo me-2"></i>Analyze Another Post
+                        </a>
+                        <a href="{{ url_for('reports') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-chart-bar me-2"></i>View All Results
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Instructions Card -->
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-light py-3">
+                    <h5 class="card-title mb-0 fw-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>How to Use Live Demo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="step-item mb-4">
+                        <div class="d-flex">
+                            <div class="step-number me-3">1</div>
+                            <div>
+                                <h6 class="fw-bold">Copy Live Content</h6>
+                                <p class="text-muted mb-0">Find and copy real social media posts, forum comments, or any text content from platforms like Twitter, Reddit, Facebook, or forums.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item mb-4">
+                        <div class="d-flex">
+                            <div class="step-number me-3">2</div>
+                            <div>
+                                <h6 class="fw-bold">Paste & Select Source</h6>
+                                <p class="text-muted mb-0">Paste the content and select the appropriate source type for contextual analysis.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item mb-4">
+                        <div class="d-flex">
+                            <div class="step-number me-3">3</div>
+                            <div>
+                                <h6 class="fw-bold">Instant Analysis</h6>
+                                <p class="text-muted mb-0">Get real-time depression risk assessment, emotion detection, and crisis intervention alerts within seconds.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning border-0 mt-4">
+                        <h6 class="fw-bold mb-2">
+                            <i class="fas fa-shield-alt me-1"></i>Privacy & Ethics
+                        </h6>
+                        <ul class="mb-0 small">
+                            <li>Only use publicly available content</li>
+                            <li>Remove personal identifying information</li>
+                            <li>All analysis is confidential and secure</li>
+                            <li>Crisis intervention resources provided when needed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const textArea = document.getElementById('text');
+    const charCount = document.getElementById('charCount');
+    
+    if (textArea && charCount) {
+        textArea.addEventListener('input', function() {
+            charCount.textContent = this.value.length;
+        });
+    }
+});
+
+function loadDemoExample(type) {
+    const textArea = document.getElementById('text');
+    const examples = {
+        'positive': "Just got promoted at work today! Feeling grateful for all the opportunities and support from my amazing team. Life has its ups and downs but today is definitely an up! 😊 #blessed #grateful",
+        'concerning': "Been feeling really down lately. Nothing seems to matter anymore and I just feel empty inside. Friends don't understand what I'm going through. Feel like I'm just going through the motions every day...",
+        'crisis': "I can't take this anymore. Everything feels hopeless and I don't see the point in continuing. Nobody would miss me anyway. I've been thinking about ending it all..."
+    };
+    
+    if (textArea && examples[type]) {
+        textArea.value = examples[type];
+        textArea.dispatchEvent(new Event('input'));
+        textArea.focus();
+    }
+}
+</script>
+{% endblock %}

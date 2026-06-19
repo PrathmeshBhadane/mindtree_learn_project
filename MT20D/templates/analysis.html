@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+
+{% block title %}Text Analysis - MindGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Analysis Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6 fw-bold text-primary-dark mb-2">
+                <i class="fas fa-comments me-2"></i>Mental Health Text Analysis
+            </h1>
+            <p class="text-muted mb-0">
+                Advanced AI-powered analysis for depression indicators and emotional patterns
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Analysis Input -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-pencil-alt me-2"></i>Text Input
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="analysisForm">
+                        <div class="mb-3">
+                            <label for="text" class="form-label fw-bold">
+                                Enter text for analysis:
+                            </label>
+                            <textarea 
+                                class="form-control" 
+                                id="text" 
+                                name="text" 
+                                rows="12" 
+                                placeholder="Share your thoughts, feelings, or any text you'd like analyzed. The more detailed your input, the more accurate the analysis will be. This is a safe, confidential space."
+                                required
+                                minlength="10"
+                            >{{ request.form.get('text', '') }}</textarea>
+                            <div class="form-text">
+                                <small class="text-muted">
+                                    Minimum 10 characters required. Your privacy is protected.
+                                </small>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">Character count: </small>
+                                <span id="charCount" class="fw-bold">0</span>
+                                <span class="text-muted">/ 5000</span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn">
+                                <i class="fas fa-search me-2"></i>Analyze Text
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Quick Examples -->
+                    <div class="mt-4">
+                        <h6 class="fw-bold text-muted mb-3">Quick Examples:</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-secondary btn-sm" onclick="loadExample(1)">
+                                Positive Sample
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="loadExample(2)">
+                                Neutral Sample
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="loadExample(3)">
+                                Concerning Sample
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analysis Results -->
+        <div class="col-lg-6">
+            {% if show_results and analysis %}
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-chart-bar me-2"></i>Analysis Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Risk Assessment -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">Risk Assessment</h6>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-{{ 'danger' if analysis.risk_level == 'crisis' else 'warning' if analysis.risk_level == 'high' else 'info' if analysis.risk_level == 'moderate' else 'success' }} fs-6 me-2">
+                                {{ analysis.risk_level.upper() }}
+                            </span>
+                            <span class="text-muted">Risk Level</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div class="progress-bar bg-{{ 'danger' if analysis.risk_level == 'crisis' else 'warning' if analysis.risk_level == 'high' else 'info' if analysis.risk_level == 'moderate' else 'success' }}" 
+                                 style="width: {{ (analysis.depression_score * 100)|round }}%"></div>
+                        </div>
+                        <small class="text-muted">
+                            Depression Score: {{ "%.3f"|format(analysis.depression_score) }} 
+                            ({{ (analysis.confidence * 100)|round }}% confidence)
+                        </small>
+                    </div>
+                    
+                    <!-- Emotional Profile -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">Emotional Profile</h6>
+                        {% if analysis.emotions %}
+                        <div class="emotion-breakdown">
+                            {% for emotion, score in analysis.emotions.items() %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-capitalize">
+                                    <i class="fas fa-{{ 'smile' if emotion == 'joy' else 'frown' if emotion == 'sadness' else 'angry' if emotion == 'anger' else 'meh' if emotion == 'fear' else 'grimace' if emotion == 'disgust' else 'surprise' }} me-2"></i>
+                                    {{ emotion }}
+                                </span>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress me-2" style="width: 100px; height: 6px;">
+                                        <div class="progress-bar" style="width: {{ (score * 100)|round }}%"></div>
+                                    </div>
+                                    <small class="text-muted">{{ (score * 100)|round }}%</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if analysis.dominant_emotion %}
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                <strong>Dominant Emotion:</strong> 
+                                <span class="text-capitalize">{{ analysis.dominant_emotion }}</span>
+                            </small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Text Metrics -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">Text Metrics</h6>
+                        <div class="row text-center g-2">
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <div class="h6 mb-0">{{ analysis.word_count }}</div>
+                                    <small class="text-muted">Words</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <div class="h6 mb-0">{{ analysis.sentence_count }}</div>
+                                    <small class="text-muted">Sentences</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <div class="h6 mb-0">{{ analysis.negative_word_count }}</div>
+                                    <small class="text-muted">Negative</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <div class="h6 mb-0">{{ analysis.positive_word_count }}</div>
+                                    <small class="text-muted">Positive</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Indicators -->
+                    {% if analysis.depression_indicators %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">Detected Indicators</h6>
+                        <div class="indicators-list">
+                            {% for indicator in analysis.depression_indicators[:5] %}
+                            <span class="badge bg-light text-dark border me-1 mb-1">
+                                {{ indicator.indicator if indicator.indicator else indicator }}
+                            </span>
+                            {% endfor %}
+                            {% if analysis.depression_indicators|length > 5 %}
+                            <span class="badge bg-secondary">+{{ analysis.depression_indicators|length - 5 }} more</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Actions -->
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="showDetailedAnalysis()">
+                            <i class="fas fa-chart-line me-2"></i>View Detailed Analysis
+                        </button>
+                        {% if analysis.risk_level in ['high', 'crisis'] %}
+                        <a href="{{ url_for('crisis_intervention', session_id=analysis.id) }}" class="btn btn-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Crisis Resources
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Placeholder when no results -->
+            <div class="card border-0 shadow-sm h-100 bg-light">
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <div class="text-center">
+                        <i class="fas fa-chart-bar text-muted" style="font-size: 4rem;"></i>
+                        <h5 class="text-muted mt-3">Analysis Results</h5>
+                        <p class="text-muted">
+                            Enter text in the form to the left and click "Analyze Text" to see detailed results here.
+                        </p>
+                        <div class="mt-4">
+                            <h6 class="text-muted">What you'll get:</h6>
+                            <ul class="list-unstyled text-start text-muted small">
+                                <li><i class="fas fa-check me-2 text-success"></i>Depression risk assessment</li>
+                                <li><i class="fas fa-check me-2 text-success"></i>Emotional analysis</li>
+                                <li><i class="fas fa-check me-2 text-success"></i>Crisis intervention alerts</li>
+                                <li><i class="fas fa-check me-2 text-success"></i>Professional recommendations</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Privacy Notice -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-info border-0 shadow-sm">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle" style="font-size: 1.2rem;"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="alert-heading mb-2">Privacy & Confidentiality</h6>
+                        <p class="mb-2">
+                            Your privacy is our priority. Text analysis is performed securely and confidentially. 
+                            Data is used only for analysis purposes and is not shared with third parties.
+                        </p>
+                        <p class="mb-0 small">
+                            <strong>Remember:</strong> This tool provides support and information but is not a replacement for professional medical advice, diagnosis, or treatment.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Analysis Modal -->
+<div class="modal fade" id="detailedAnalysisModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-line me-2"></i>Detailed Analysis Report
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailedAnalysisBody">
+                <!-- Detailed analysis content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="downloadReport()">
+                    <i class="fas fa-download me-2"></i>Download Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const textArea = document.getElementById('text');
+    const charCount = document.getElementById('charCount');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const form = document.getElementById('analysisForm');
+    
+    // Character counter
+    textArea.addEventListener('input', function() {
+        const count = this.value.length;
+        charCount.textContent = count;
+        
+        if (count > 5000) {
+            charCount.className = 'fw-bold text-danger';
+            this.value = this.value.substring(0, 5000);
+            charCount.textContent = 5000;
+        } else {
+            charCount.className = 'fw-bold';
+        }
+        
+        // Enable/disable analyze button
+        analyzeBtn.disabled = count < 10;
+    });
+    
+    // Form submission handling
+    form.addEventListener('submit', function(e) {
+        analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analyzing...';
+        analyzeBtn.disabled = true;
+    });
+    
+    // Initial character count
+    charCount.textContent = textArea.value.length;
+    analyzeBtn.disabled = textArea.value.length < 10;
+});
+
+function loadExample(type) {
+    const textArea = document.getElementById('text');
+    const examples = {
+        1: "I'm feeling really great today! The sun is shining, and I have so many exciting things planned. I feel energetic and optimistic about the future. Everything seems to be going well in my life right now.",
+        2: "Today was an ordinary day. I went to work, had lunch with a colleague, and came home. Nothing particularly exciting happened, but nothing bad either. Just a regular Tuesday.",
+        3: "I've been struggling lately and feeling really down. Nothing seems to matter anymore, and I feel like I'm just going through the motions. I'm having trouble sleeping and don't feel like doing things I used to enjoy."
+    };
+    
+    textArea.value = examples[type];
+    textArea.dispatchEvent(new Event('input'));
+}
+
+function showDetailedAnalysis() {
+    {% if analysis and analysis.detailed_analysis %}
+    const modal = new bootstrap.Modal(document.getElementById('detailedAnalysisModal'));
+    const modalBody = document.getElementById('detailedAnalysisBody');
+    
+    const analysis = {{ analysis.detailed_analysis | tojson | safe }};
+    
+    modalBody.innerHTML = `
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h6 class="fw-bold">Depression Analysis</h6>
+                <div class="card">
+                    <div class="card-body">
+                        <p><strong>Score:</strong> ${analysis.depression_analysis.score.toFixed(3)}</p>
+                        <p><strong>Risk Level:</strong> ${analysis.depression_analysis.risk_level}</p>
+                        <p><strong>Confidence:</strong> ${(analysis.depression_analysis.confidence * 100).toFixed(1)}%</p>
+                        <div class="mt-3">
+                            <h6>Indicators Found:</h6>
+                            <ul class="list-unstyled">
+                                ${analysis.depression_analysis.indicators.map(ind => 
+                                    `<li class="small">• ${ind.indicator || ind} (${ind.category || 'general'})</li>`
+                                ).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <h6 class="fw-bold">Emotion Breakdown</h6>
+                <div class="card">
+                    <div class="card-body">
+                        ${Object.entries(analysis.emotion_breakdown).map(([emotion, score]) => 
+                            `<div class="d-flex justify-content-between mb-2">
+                                <span class="text-capitalize">${emotion}:</span>
+                                <span>${(score * 100).toFixed(1)}%</span>
+                            </div>`
+                        ).join('')}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <h6 class="fw-bold">Linguistic Features</h6>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            ${Object.entries(analysis.linguistic_features).map(([feature, value]) => 
+                                `<div class="col-md-4 mb-2">
+                                    <small class="text-muted">${feature.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</small>
+                                    <div class="fw-bold">${typeof value === 'number' ? value.toFixed(3) : value}</div>
+                                </div>`
+                            ).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <h6 class="fw-bold">Analysis Summary</h6>
+                <div class="alert alert-info">
+                    ${analysis.depression_analysis.analysis_summary || 'Comprehensive analysis completed successfully.'}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    modal.show();
+    {% else %}
+    alert('No detailed analysis available. Please run an analysis first.');
+    {% endif %}
+}
+
+function downloadReport() {
+    {% if analysis %}
+        window.location.href = "/download-analysis-report/{{ analysis.id }}";
+    {% else %}
+        alert('No report available to download.');
+    {% endif %}
+}
+</script>
+{% endblock %}
